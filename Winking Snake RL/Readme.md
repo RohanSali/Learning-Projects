@@ -111,6 +111,9 @@ The open-source orientation is deliberate: this repo is meant to be extended and
 .
 ├── agents/
 │   └── dqn_agent.py                 # DQN implementation
+├── config/
+│   ├── __init__.py
+│   └── settings.py                  # single source of truth loading `.env`
 ├── environment/
 │   ├── __init__.py
 │   ├── snake.py                    # Snake mechanics: body movement, wink, poop
@@ -130,22 +133,31 @@ The open-source orientation is deliberate: this repo is meant to be extended and
 ├── debug.py                        # manual environment debugging / controls
 ├── runner.py                       # quick runner script for a simple loop
 ├── fine_tune.py                    # finetuning workflow for saved models
+├── .env.example                    # template for all experimentation settings
+├── .env                            # local experimentation config (git-ignored)
 ├── Readme.md
 └── requirements (if present in environment) or project dependencies
 ```
+
+## Configuration (`.env` + `config/settings.py`)
+
+All experimentation constants (environment selection, grid size, apple count, episode counts, DQN hyperparameters, fine-tuning overrides, and visualizer FPS/headless toggles) are centralized in `.env` and loaded through `config/settings.py` as a single source of truth.
+
+- Copy `.env.example` to `.env` and edit values there - no need to modify Python scripts to run new experiments.
+- `config/settings.py` automatically reads `.env` (with sensible defaults if `.env` is absent) and feeds `train.py`, `test.py`, `fine_tune.py`, `debug.py`, and `runner.py`.
 
 ## Training workflow
 
 The main training entry point is `train.py`.
 
-It allows selecting:
+Via `.env` (`config/settings.py`), you can configure:
 
-- environment type
-- agent type
-- grid size
-- apple count
-- episode count
-- model checkpoint naming and logging
+- environment type (`SELECTED_ENV`)
+- agent type (`SELECTED_AGENT`)
+- grid size (`GRID_ROWS`, `GRID_COLS`)
+- apple count (`APPLE_COUNT`)
+- episode count (`NUM_EPISODES`) and DQN hyperparameters
+- headless vs. live rendering (`HEADLESS`, `DEMO_FPS`, `TRAIN_FPS`)
 
 The current default training configuration selects the richer `WinkNPoopSnake2` environment with a DQN agent.
 
@@ -169,15 +181,25 @@ pip install numpy pandas pygame torch
 
 If you are using a project-specific environment, also make sure your package environment has the same dependencies.
 
-### 2. Train a model
+### 2. Configure your experiment (optional)
+
+Copy `.env.example` to `.env` and adjust any parameters (environment, grid size, episodes, learning rate, `HEADLESS=true/false`, etc.):
+
+```bash
+cp .env.example .env
+```
+
+If you skip this step, `config/settings.py` uses the default values.
+
+### 3. Train a model
 
 ```bash
 python train.py
 ```
 
-This will start training in the configured environment and agent setup.
+This will start training using the settings defined in `.env` / `config/settings.py`.
 
-### 3. Test a saved model
+### 4. Test a saved model
 
 ```bash
 python test.py
@@ -185,15 +207,23 @@ python test.py
 
 The script loads a saved checkpoint from `models/` and runs a greedy policy evaluation.
 
-### 4. Debug or control the environment manually
+### 5. Debug or control the environment manually
 
 ```bash
 python debug.py
 ```
 
-This is especially useful for inspecting the custom environment behavior, especially the `wink` and `poop` logic.
+This is especially useful for inspecting the custom environment behavior, especially the `wink` and `poop` logic (configure `DEBUG_ENV`, `DEBUG_GRID_ROWS`, `DEBUG_GRID_COLS`, and `DEBUG_FPS` in `.env`).
 
-### 5. Run a quick manual episode
+### 6. Fine-tune a saved model
+
+Set `FINETUNE_MODEL_NAME`, `FINETUNE_ENV`, and fine-tuning hyperparameters in `.env`, then run:
+
+```bash
+python fine_tune.py
+```
+
+### 7. Run a quick manual episode
 
 ```bash
 python runner.py
