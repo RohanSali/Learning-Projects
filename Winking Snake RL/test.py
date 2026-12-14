@@ -7,31 +7,17 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from environment.snake_env import SimpleSnake, SimpleSnake2, WinkerSnake, WinkerSnake2, WinkNPoopSnake, WinkNPoopSnake2
 from visualizer.pygame_visualizer import Visualizer, GRID_SIZE, GRID_LOC, WIN_WIDTH, WIN_HEIGHT
-from agents.dqn_agent import DQNAgent
-
-MODEL_PATH = ROOT_DIR / "models"
-TRAINING_LOG_PATH = MODEL_PATH / "trained_model_log.csv"
-
-ENVS = {
-    "SimpleSnake": {"class": SimpleSnake, "states": 13, "actions": 3},
-    "SimpleSnake2": {"class": SimpleSnake2, "states": 11, "actions": 3},
-    "WinkerSnake": {"class": WinkerSnake, "states": 13, "actions": 4},
-    "WinkerSnake2": {"class": WinkerSnake2, "states": 11, "actions": 4},
-    "WinkNPoopSnake": {"class": WinkNPoopSnake, "states": 17, "actions": 4},
-    "WinkNPoopSnake2": {"class": WinkNPoopSnake2, "states": 15, "actions": 4},
-}
-
-AGENTS = {
-    "DQNAgent": {"class": DQNAgent},
-}
-
-
-GRID_LAYOUT = (5, 5)
-APPLE_COUNT = 1
-NUM_EPISODES = 5
-FPS = 15
+from config.settings import (
+    MODELS_DIR as MODEL_PATH,
+    TRAINING_LOG_PATH,
+    ENVS,
+    AGENTS,
+    TEST_GRID_LAYOUT as GRID_LAYOUT,
+    TEST_APPLE_COUNT as APPLE_COUNT,
+    TEST_NUM_EPISODES as NUM_EPISODES,
+    TEST_FPS as FPS,
+)
 
 
 def parse_grid_layout(value):

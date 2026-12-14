@@ -6,10 +6,14 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from environment.snake_env import SimpleSnake, SimpleSnake2, WinkerSnake, WinkerSnake2, WinkNPoopSnake, WinkNPoopSnake2
 from visualizer.pygame_visualizer import Visualizer, GRID_SIZE, GRID_LOC, WIN_HEIGHT, WIN_WIDTH
-
-GRID_LAYOUT = (5, 5)
+from config.settings import (
+    ENVS,
+    DEBUG_ENV,
+    DEBUG_GRID_LAYOUT as GRID_LAYOUT,
+    DEBUG_APPLE_COUNT,
+    DEBUG_FPS,
+)
 
 # Keyboard -> action mapping. Actions are relative to current facing
 # (ahead/right/left), not absolute grid directions, so Up always means
@@ -25,12 +29,12 @@ WINK_KEY = pygame.K_w
 
 
 def debug_env_start():
-    env = WinkNPoopSnake2()
+    env = ENVS[DEBUG_ENV]["class"]()
     env_info = {
         'grid_layout': GRID_LAYOUT,
         'grid_size': GRID_SIZE,
         'grid_location': GRID_LOC,
-        'apple_count': 1,
+        'apple_count': DEBUG_APPLE_COUNT,
     }
 
     env.env_init(env_info=env_info)
@@ -48,7 +52,7 @@ def debug_env_start():
 
     visualizer = Visualizer(
         grid_layout=env.grid.layout,
-        fps=2,
+        fps=DEBUG_FPS,
         win_width=WIN_WIDTH,
         win_height=WIN_HEIGHT
     )

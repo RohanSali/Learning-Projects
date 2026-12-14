@@ -4,9 +4,13 @@ import random
 
 from environment.snake import Snake, Grid, Apple
 from visualizer.pygame_visualizer import Visualizer, GRID_SIZE, GRID_LOC
-
-GRID_NAME = "Grid_10.png"
-GRID_LAYOUT = (10, 10)
+from config.settings import (
+    RUNNER_GRID_NAME as GRID_NAME,
+    RUNNER_GRID_LAYOUT as GRID_LAYOUT,
+    RUNNER_APPLE_COUNT,
+    RUNNER_FPS,
+    RUNNER_RENDER,
+)
 
 def reset_environment(apple_count=1):
     grid = Grid(grid_layout=GRID_LAYOUT, grid_size=GRID_SIZE, grid_location=GRID_LOC)
@@ -132,8 +136,8 @@ def run_episode(render=True, fps=5, apple_count=1, visualizer=None):
     return score
 
 
-def main(render=True, fps=5):
-    run_episode(render=render, fps=fps, apple_count=90)
+def main(render=RUNNER_RENDER, fps=RUNNER_FPS):
+    run_episode(render=render, fps=fps, apple_count=RUNNER_APPLE_COUNT)
 
 
 if __name__ == "__main__":

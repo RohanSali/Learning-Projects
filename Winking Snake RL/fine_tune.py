@@ -10,11 +10,9 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from rlglue.rl_glue import RLGlue
-from environment.snake_env import WinkerSnake
 from agents.dqn_agent import DQNAgent
 from visualizer.pygame_visualizer import (
     Visualizer,
-    GRID_LOC, GRID_SIZE,
     WIN_HEIGHT, TRAINING_WIN_WIDTH,
 )
 # Re-use shared training utilities from train.py
@@ -22,36 +20,20 @@ from train import (
     save_model_with_log,
     run_episode_visual,
     run_demo_episode,
-    MODELS_DIR,
 )
-
-LOAD_MODEL_PATH = MODELS_DIR / "model_WinkerSnake_DQNAgent_YYYY-MM-DD_HH-MM-SS.pt"
-
-FINETUNE_ENV_INFO = {
-    "grid_layout": (10, 10),
-    "grid_size": GRID_SIZE,
-    "grid_location": GRID_LOC,
-    "apple_count": 1,
-}
-
-FINETUNE_AGENT_OVERRIDES = {
-    "lr": 1e-4,
-    "epsilon_start": 0.3,
-    "epsilon_end": 0.05,
-    "epsilon_decay_steps": 10_000,
-    "buffer_capacity": 50_000,
-    "batch_size": 64,
-    "min_buffer_size": 500,
-    "target_sync_every": 500,
-    "gamma": 0.99,
-}
-
-NUM_EPISODES = 1_000
-MAX_STEPS_PER_EPISODE = 500
-PRINT_EVERY = 100
-
-HEADLESS = False   # True → headless, False → live window + graph
-DEMO_FPS = 5       # FPS for the post-checkpoint greedy demo
+from config.settings import (
+    ENVS,
+    MODELS_DIR,
+    FINETUNE_ENV,
+    LOAD_MODEL_PATH,
+    FINETUNE_ENV_INFO,
+    FINETUNE_AGENT_OVERRIDES,
+    FINETUNE_NUM_EPISODES as NUM_EPISODES,
+    FINETUNE_MAX_STEPS_PER_EPISODE as MAX_STEPS_PER_EPISODE,
+    FINETUNE_PRINT_EVERY as PRINT_EVERY,
+    FINETUNE_HEADLESS as HEADLESS,
+    FINETUNE_DEMO_FPS as DEMO_FPS,
+)
 
 def main():
     load_path = Path(LOAD_MODEL_PATH)
@@ -80,10 +62,11 @@ def main():
     )
 
     # Wire agent + environment into a minimal RLGlue instance
-    env = WinkerSnake()
+    env_cls = ENVS[FINETUNE_ENV]["class"]
+    env = env_cls()
     env.env_init(FINETUNE_ENV_INFO)
 
-    rl_glue = RLGlue(WinkerSnake, DQNAgent)
+    rl_glue = RLGlue(env_cls, DQNAgent)
     rl_glue.environment = env
     rl_glue.agent = agent
     rl_glue.total_reward = 0.0
@@ -159,8 +142,8 @@ def main():
     }
     model_path, model_name = save_model_with_log(
         agent = rl_glue.agent,
-        env_class = WinkerSnake,
-        agent_class = DQNAgent,
+        env_name = FINETUNE_ENV,
+        agent_name = "DQNAgent",
         env_info = FINETUNE_ENV_INFO,
         agent_info = agent_info_for_log,
         num_episodes = NUM_EPISODES,

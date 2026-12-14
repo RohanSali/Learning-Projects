@@ -10,73 +10,26 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from rlglue.rl_glue import RLGlue
-from environment.snake_env import SimpleSnake, SimpleSnake2, WinkerSnake, WinkerSnake2, WinkNPoopSnake, WinkNPoopSnake2
-from agents.dqn_agent import DQNAgent
 from visualizer.pygame_visualizer import (
     Visualizer,
-    GRID_LOC, GRID_SIZE,
     WIN_HEIGHT, TRAINING_WIN_WIDTH,
 )
-
-MODELS_DIR = ROOT_DIR / "models"
-MODELS_DIR.mkdir(exist_ok=True)
-
-RESULTS_DIR = ROOT_DIR / "results"
-RESULTS_DIR.mkdir(exist_ok=True)
-
-ENVS = {
-    "SimpleSnake": {"class": SimpleSnake, "states": 13, "actions": 3, "code": "SS"},
-    "SimpleSnake2": {"class": SimpleSnake2, "states": 11, "actions": 3, "code": "SS2"},
-    "WinkerSnake": {"class": WinkerSnake, "states": 13, "actions": 4, "code": "WS"},
-    "WinkerSnake2": {"class": WinkerSnake2, "states": 11, "actions": 4, "code": "WS2"},
-    "WinkNPoopSnake": {"class": WinkNPoopSnake, "states": 17, "actions": 4, "code": "WPS"},
-    "WinkNPoopSnake2": {"class": WinkNPoopSnake2, "states": 15, "actions": 4, "code": "WPS2"},
-}
-
-AGENTS = {
-    "DQNAgent" : {"class": DQNAgent, "code": "DQN"}
-}
-
-SELECTED_ENV = "SimpleSnake"
-SELECTED_AGENT = "DQNAgent"
-
-GRID_LAYOUT = (5, 5)
-APPLE_COUNT = 1
-
-
-ENV_INFO = {
-    "grid_layout": GRID_LAYOUT,
-    "grid_size": GRID_SIZE,
-    "grid_location": GRID_LOC,
-    "apple_count": APPLE_COUNT,
-}
-
-CELLS = ENV_INFO['grid_layout'][0] * ENV_INFO['grid_layout'][1]
-
-AGENT_INFO = {
-    "state_size": ENVS[SELECTED_ENV]["states"],
-    "num_actions": ENVS[SELECTED_ENV]["actions"],
-    "hidden_size": 128,
-    "lr": 1e-3,
-    "gamma": 0.99,
-    "epsilon_start": 1.0,
-    "epsilon_end": 0.05,
-    "epsilon_decay_steps": 300 * CELLS,
-    "buffer_capacity": max(50_000, 100 * CELLS),
-    "batch_size": 64,
-    "min_buffer_size": max(1000, 10 * CELLS),
-    "target_sync_every": max(500, CELLS),
-    "seed": 0,
-}
-
-# Training toggle
-HEADLESS = False          # True → no window, maximum speed and  False → live game + graph panel
-DEMO_FPS = 15             # FPS for the post-checkpoint greedy demo
-TRAIN_FPS = 0             # 0 = uncapped during live training episodes
-
-NUM_EPISODES = 2000
-PRINT_EVERY = 100
-MAX_STEPS_PER_EPISODE = 10 * CELLS   # safety cap so a stuck agent can't run forever
+from config.settings import (
+    MODELS_DIR,
+    RESULTS_DIR,
+    ENVS,
+    AGENTS,
+    SELECTED_ENV,
+    SELECTED_AGENT,
+    NUM_EPISODES,
+    ENV_INFO,
+    AGENT_INFO,
+    HEADLESS,
+    DEMO_FPS,
+    TRAIN_FPS,
+    PRINT_EVERY,
+    MAX_STEPS_PER_EPISODE,
+)
 
 def save_model_with_log(agent, env_name, agent_name,
                         env_info: dict, agent_info: dict,
@@ -85,8 +38,8 @@ def save_model_with_log(agent, env_name, agent_name,
     """Save the model checkpoint and append a row to trained_model_log.csv """
     dt = datetime.now()
     dt_code = dt.strftime("%Y%m%d%H%M")
-    env_code = ENVS[SELECTED_ENV]["code"]
-    agent_code = AGENTS[SELECTED_AGENT]["code"]
+    env_code = ENVS[env_name]["code"]
+    agent_code = AGENTS[agent_name]["code"]
     filename = f"model_{env_code}_{agent_code}_{dt_code}.pt"
     model_path = models_dir / filename
 
