@@ -1,1 +1,241 @@
-# Winking Snake Game Playing RL
+# Winking Snake RL
+
+A reinforcement learning playground built around a custom Snake variant where the snake can do more than just move: it can `wink` and `poop` to create strategic trade-offs, avoid danger, and optimize long-term reward. This project is designed for experimentation, learning, and comparing RL algorithms on a non-trivial environment inspired by classic Snake but enriched with new mechanics.
+
+## Why this project exists
+
+This repository is not just a toy snake clone. It is an RL research / learning sandbox for exploring how agents behave in a more interesting environment where simple movement decisions are no longer enough.
+
+The snake is given a special ability:
+
+- `wink`: a tactical body-shrinking move that can reduce the snake's length and create a new kind of strategic decision
+- `poop`: a hazard/obstacle created by the wink process, which changes the environment and introduces additional planning pressure
+
+The goal is to teach an agent to balance:
+
+- collecting apples
+- surviving collisions and walls
+- managing body length
+- interpreting environmental hazards
+- choosing when a special move is actually worth it
+
+This makes the game feel closer to a lightweight RL challenge environment than a simple arcade game.
+
+## Core idea
+
+Classic Snake only asks the agent to maximize food intake while avoiding death. In this project, the environment evolves into a more expressive RL task:
+
+- the snake can move normally (`ahead`, `left`, `right`)
+- the snake also has a `wink` action that can shrink its size and create additional complexity
+- in advanced variants, `poop` is placed in the environment, blocking space and changing the state distribution
+
+The project is built around the idea that RL agents should be tested on environments that are interesting, partially adversarial, and rich enough to highlight learning behavior.
+
+## What is included
+
+The repo currently includes:
+
+- multiple Snake environment variants with increasing complexity
+- a DQN implementation with replay memory and target network
+- RL-Glue style training abstraction
+- live visual training / demo rendering with pygame
+- model checkpointing and logging
+- evaluation of saved models
+- experimental environments for comparing algorithms on the same task
+
+## Environment progression
+
+The project includes a staged set of environments:
+
+### 1. `SimpleSnake`
+
+Basic snake environment with:
+
+- 3 actions: `ahead`, `right`, `left`
+- a compact observation vector capturing food direction, danger, and grid fullness
+
+### 2. `SimpleSnake2`
+
+A position-independent variant with a smaller observation space.
+
+### 3. `WinkerSnake`
+
+Adds the special `wink` capability.
+
+- 4 actions: `ahead`, `right`, `left`, `wink`
+- the model must learn whether shrinking the body is beneficial or harmful
+- reward structure accounts for both regular food gains and the penalty of using `wink`
+
+### 4. `WinkerSnake2`
+
+Position-independent version of the wink environment.
+
+### 5. `WinkNPoopSnake`
+
+Adds the poop mechanic.
+
+- `wink` can create visible poop tiles
+- poison-like obstacle cells affect path planning and decision-making
+- state representation includes poop awareness
+
+### 6. `WinkNPoopSnake2`
+
+The most advanced environment in the repo.
+
+- includes the canditional representation of poop hazard information
+- builds a richer state signal for the agent
+- used as the main experimental environment in training
+
+## RL setup
+
+The project uses a standard Deep Q-Network agent plus experience replay:
+
+- `agents/dqn_agent.py`
+- replay buffer for transitions
+- target network synchronization
+- epsilon-greedy exploration
+- training checkpoint saving
+
+This is the current baseline, and the repository is explicitly designed to support adding more algorithms such as:
+
+- Actor-Critic
+- PPO
+- Q-planning / model-based variants
+- other comparison baselines for the same environment
+
+The open-source orientation is deliberate: this repo is meant to be extended and benchmarked, not just solved once.
+
+## Repository structure
+
+```text
+.
+├── agents/
+│   └── dqn_agent.py                 # DQN implementation
+├── environment/
+│   ├── __init__.py
+│   ├── snake.py                    # Snake mechanics: body movement, wink, poop
+│   └── snake_env.py                # RL environments and reward logic
+├── visualizer/
+│   └── pygame_visualizer.py        # GUI renderer for live training/demo
+├── rlglue/
+│   ├── agent.py
+│   ├── environment.py
+│   └── rl_glue.py
+├── models/                         # trained checkpoints + log
+├── results/
+├── old_approaches/                 # older experiments / prototypes
+├── temp_folder/                    # scratch code and exploratory work
+├── train.py                        # main training entry point
+├── test.py                         # evaluate a saved model
+├── debug.py                        # manual environment debugging / controls
+├── runner.py                       # quick runner script for a simple loop
+├── fine_tune.py                    # finetuning workflow for saved models
+├── Readme.md
+└── requirements (if present in environment) or project dependencies
+```
+
+## Training workflow
+
+The main training entry point is `train.py`.
+
+It allows selecting:
+
+- environment type
+- agent type
+- grid size
+- apple count
+- episode count
+- model checkpoint naming and logging
+
+The current default training configuration selects the richer `WinkNPoopSnake2` environment with a DQN agent.
+
+Training features include:
+
+- headless mode for fast runs
+- live window rendering when desired
+- periodic episode summaries
+- greedy demo episodes after checkpoints
+- model and CSV logging in `models/`
+
+## Quick start
+
+### 1. Install dependencies
+
+Use Python 3.10+ and install the main dependencies:
+
+```bash
+pip install numpy pandas pygame torch
+```
+
+If you are using a project-specific environment, also make sure your package environment has the same dependencies.
+
+### 2. Train a model
+
+```bash
+python train.py
+```
+
+This will start training in the configured environment and agent setup.
+
+### 3. Test a saved model
+
+```bash
+python test.py
+```
+
+The script loads a saved checkpoint from `models/` and runs a greedy policy evaluation.
+
+### 4. Debug or control the environment manually
+
+```bash
+python debug.py
+```
+
+This is especially useful for inspecting the custom environment behavior, especially the `wink` and `poop` logic.
+
+### 5. Run a quick manual episode
+
+```bash
+python runner.py
+```
+
+## How the special abilities affect learning
+
+The environment is designed to reward strategic behavior rather than purely greedy movement.
+
+- `wink` is not free: it has a penalty and can help reduce length when it is beneficial
+- `poop` adds an environmental hazard to the state space and makes path planning more interesting
+- the agent must learn when to exploit the special move and when to avoid it
+
+This creates a richer learning task than ordinary Snake and is a good candidate for benchmarking RL algorithms under a shared set of rules and reward dynamics.
+
+## Research / experimentation goals
+
+This repository is aimed at:
+
+- learning and comparing RL algorithms on a custom environment
+- building benchmark conditions for different policy architectures
+- understanding how environment design affects RL behavior
+- creating a fun and educational sandbox for experimentation
+
+The current baseline is DQN, but the project is intentionally structured so newer approaches can be added and compared on the same task.
+
+## Notes for contributors
+
+If you want to contribute:
+
+- add new environment variants under `environment/`
+- keep reward logic consistent and interpretable
+- post new model checkpoints under `models/`
+- log results clearly for comparison
+- document algorithm-specific training settings
+
+The repository is best understood as an open-ended RL experimentation project rather than a single fixed game implementation.
+
+## Acknowledgement
+
+This project blends classic Snake gameplay with RL experimentation and a custom twist: strategic `wink` and `poop` mechanics. The result is a lightweight but insightful environment for learning and benchmarking reinforcement learning agents.
+
+---
+### Author
+- Rohan Sali

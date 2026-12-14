@@ -869,7 +869,7 @@ class WinkNPoopSnake2(WinkNPoopSnake):
         poop_info_vector = get_poop_info_vector(snake_head, snake_facing, poop_positions)
         poop_count = len(self.poops)
 
-        is_grid_full = 1 if (self.apple_count + self.snake.length >= (self.grid.layout[0] * self.grid.layout[1])) else 0
+        is_grid_full = 1 if (self.apple_count + self.snake.length + len(self.poops) >= (self.grid.layout[0] * self.grid.layout[1])) else 0
 
         observation = np.array(
             [
